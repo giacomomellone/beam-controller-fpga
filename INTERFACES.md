@@ -3,3 +3,12 @@ On rising edges, synchronous active-high reset cancels acquisition. valid qualif
 The one-cycle done pulse qualifies good and x[13:0]. For nonzero complete frames x is floor(256 Σ(column × pixel)/Σpixel), with zero-based columns. Invalid results carry zero.
 
 The raster block exposes combinational sums including the current byte to the downstream register. finish qualifies an attempted completion and complete requires last at index 4095. Reset dominates both. Intensity ≤ 4096 × 255 fits 20 bits. Multiplying that bound by 63 fits 26 bits.
+
+A subtract-and-shift divider emits good exactly 14 clocks after the final byte. Capture overlaps division. Blank and malformed endings pulse done with good low on the ending edge unless a prior division is in progress. During division malformed attempts are discarded so they cannot overwrite the pending result.
+
+```text
+edge       N    N+1   ...  N+14
+last       1     0           0
+next start 0     1           0
+done       0     0           1
+```

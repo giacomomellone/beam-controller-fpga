@@ -1,1 +1,16 @@
-{"components":{"raster":{"owner":"beam-controller-fpga","requires":[],"provides":"qualified intensity and horizontal moment"}}}
+{
+  "components": {
+    "raster": {
+      "owner": "beam-controller-fpga",
+      "requires": [],
+      "provides": "qualified intensity and horizontal moment"
+    },
+    "profiler": {
+      "owner": "beam-controller-fpga",
+      "provides": "Q6.8 x after 14 cycles",
+      "requires": [
+        "raster"
+      ]
+    }
+  }
+}

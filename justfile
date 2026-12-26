@@ -24,4 +24,7 @@ coverage:
 
 check: lint test
 
-ci: setup check coverage
+ci: setup check coverage integration
+
+integration:
+    uv run --locked python verification/simulate.py
