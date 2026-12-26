@@ -33,7 +33,7 @@ integration:
 
 architecture:
     mkdir -p build
-    yosys -q -p 'read_verilog -sv rtl/*.sv; hierarchy -check -top profiler; proc; write_json build/hierarchy.json'
+    yosys -q -p 'read_verilog -sv rtl/*.sv rtl/control/*.sv; hierarchy -check; proc; write_json build/hierarchy.json'
     python3 verification/hierarchy.py
 
 synth: architecture

@@ -11,6 +11,11 @@
       "requires": [
         "raster"
       ]
+    },
+    "integrator": {
+      "owner": "beam-controller-fpga",
+      "provides": "bounded signed Q8 correction and fault",
+      "requires": []
     }
   }
 }

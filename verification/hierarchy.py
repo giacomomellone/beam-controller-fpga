@@ -11,6 +11,8 @@ for name, module in modules.items():
         cell["type"] for cell in module["cells"].values() if cell["type"] in modules
     }
     assert dependencies == set(components[name]["requires"])
+    if not dependencies:
+        edges.append(name)
     edges.extend(f"{name} → {dep}" for dep in sorted(dependencies))
 rows = "".join(
     f'<text x="20" y="{30 * i + 32}">{escape(edge)}</text>'
