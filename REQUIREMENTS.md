@@ -1,0 +1,1 @@
+Accept 64 × 64 unsigned bytes at one active sample per clock, targeting 25 MHz. Report one horizontal position per complete raster. Reject blank and malformed input. Map to generic logic and ECP5. Frequency requires routed timing evidence.

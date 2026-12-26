@@ -1,0 +1,1 @@
+Use independent floating and integer references. Check isolated and saturated spots, signed displacements, uniform fields, darkness, reset, missing data and adjacent frames. Check every completion cycle. Inspect generic and mapped statistics separately from timing closure.
