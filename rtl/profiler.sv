@@ -8,7 +8,8 @@ module profiler (
   logic finish, complete;
   logic [19:0] intensity;
   logic [25:0] moment;
-  raster acquisition (.clk, .reset, .valid, .start, .last, .pixel, .finish, .complete, .intensity, .moment);
+  raster acquisition (.clk, .reset, .valid, .start, .last, .pixel,
+                      .finish, .complete, .intensity, .moment);
 
   // Try one quotient bit per cycle, starting at the 32-pixel place.
   logic [33:0] remainder_q, divisor_q;
