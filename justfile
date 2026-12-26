@@ -12,6 +12,8 @@ fmt:
 
 lint:
     verilator --lint-only -Wall rtl/*.sv
+    verilator --lint-only -Wall rtl/control/*.sv
+    verible-verilog-lint rtl/control/*.sv
     verible-verilog-lint rtl/*.sv
     uv run --locked ruff format --check verification .codex
     uv run --locked ruff check verification .codex

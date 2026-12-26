@@ -12,3 +12,7 @@ last       1     0           0
 next start 0     1           0
 done       0     0           1
 ```
+
+## Integral controller
+
+At the rising edge with done and good, add half the signed position error from 31.5 pixels, rounding toward negative infinity. Saturate the stored command at ±8 pixels in signed 16-bit Q8. Positive values increase pitch by 0.25 mrad per pixel of correction. The register updates one edge after profiler completion. Bad results hold the command and assert fault until a valid update or reset. Reset clears both. This is a simulation contract. Physical output requires independent safety controls.

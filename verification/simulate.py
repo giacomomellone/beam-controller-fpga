@@ -13,3 +13,12 @@ runner.build(
     timescale=("1ns", "1ps"),
 )
 runner.test(hdl_toplevel="profiler", test_module="sensor", build_dir=build, waves=True)
+
+controller = root / "build/control"
+runner.build(
+    sources=[root / "rtl/control/integrator.sv"],
+    hdl_toplevel="integrator",
+    build_dir=controller,
+    timescale=("1ns", "1ps"),
+)
+runner.test(hdl_toplevel="integrator", test_module="control", build_dir=controller)
