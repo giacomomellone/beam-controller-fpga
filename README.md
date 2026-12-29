@@ -6,7 +6,7 @@ Measure the horizontal center of a laser spot from a stream of grayscale pixels.
 
 Two equally bright pixels at columns 10 and 11 give **10.5 pixels**. The output encodes that position as 2688, with 256 counts per pixel.
 
-Raster acquisition is simulated. The downstream blocks are design targets. Physical operation is unverified.
+The simulated profiler measures one axis. Steering is a design target. Physical operation is unverified.
 
 [Architecture](docs/index.md) · [Specifications](docs/specifications/acquisition.md) · [Verification](docs/verification.md)
 

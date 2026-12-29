@@ -11,3 +11,5 @@ Start with [acquisition](specifications/acquisition.md) and the [sensor contract
 See [how to verify the design](verification.md).
 
 [Development and local documentation](development.md)
+
+[Profiler arithmetic and latency](specifications/profiler.md)
