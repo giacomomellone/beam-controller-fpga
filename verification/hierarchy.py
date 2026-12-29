@@ -1,21 +1,40 @@
+"""Check module instantiation before synthesis removes hierarchy."""
+
 import json
-from html import escape
+import subprocess
 from pathlib import Path
 
-components = json.loads(Path("architecture.json").read_text())["components"]
-modules = json.loads(Path("build/hierarchy.json").read_text())["modules"]
-assert set(components) == set(modules)
-edges = []
-for name, module in modules.items():
-    dependencies = {
+
+def dependencies(module, modules):
+    return {
         cell["type"] for cell in module["cells"].values() if cell["type"] in modules
     }
-    assert dependencies == set(components[name]["requires"])
-    edges.extend(f"{name} → {dep}" for dep in sorted(dependencies))
-rows = "".join(
-    f'<text x="20" y="{30 * i + 32}">{escape(edge)}</text>'
-    for i, edge in enumerate(edges)
-)
-Path("build/hierarchy.svg").write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="420" height="{50 + 30 * len(edges)}"><g font-family="monospace" font-size="18">{rows}</g></svg>'
-)
+
+
+def validate(modules, components):
+    assert modules.keys() == components.keys(), (
+        f"Module mismatch: {modules.keys() ^ components.keys()}"
+    )
+    graph = []
+    for name, module in sorted(modules.items()):
+        children = dependencies(module, modules)
+        expected = set(components[name]["requires"])
+        assert children == expected, (
+            f"{name} instantiates {children}, expected {expected}"
+        )
+        graph.append(json.dumps(name))
+        graph.extend(
+            f"{json.dumps(name)} -> {json.dumps(child)}" for child in sorted(children)
+        )
+    return "digraph RTL {\nrankdir=LR\n" + "\n".join(graph) + "\n}"
+
+
+if __name__ == "__main__":
+    modules = json.loads(Path("build/hierarchy.json").read_text())["modules"]
+    components = json.loads(Path("architecture.json").read_text())["components"]
+    subprocess.run(
+        ["dot", "-Tsvg", "-o", "build/hierarchy.svg"],
+        input=validate(modules, components),
+        text=True,
+        check=True,
+    )
