@@ -1,6 +1,21 @@
-# beam-controller-fpga
-Streaming FPGA beam position measurement and steering control in SystemVerilog
+# FPGA beam profiler and steering controller
 
-## Development
+Measure the horizontal center of a laser spot from a stream of grayscale pixels. The instrument accumulates two sums as pixels arrive, so it can process the next frame while dividing the previous sums.
 
-Enter `nix develop`, run `just setup`, then `just ci`. Use `just check` during development. See [architecture](ARCHITECTURE.md), [contracts](INTERFACES.md) and [verification](VERIFICATION.md).
+![System boundaries and data flow](docs/diagrams/system.svg)
+
+Two equally bright pixels at columns 10 and 11 give **10.5 pixels**. The output encodes that position as 2688, with 256 counts per pixel.
+
+The simulated profiler measures one axis. Steering is a design target. Physical operation is unverified.
+
+[Architecture](docs/index.md) · [Specifications](docs/specifications/acquisition.md) · [Verification](docs/verification.md)
+
+## Get started
+
+```sh
+nix develop
+just setup
+just integration
+```
+
+[Development guide](docs/development.md)

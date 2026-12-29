@@ -1,3 +1,5 @@
+"""PROF-01..03. Observe every clock, including overlapping acquisitions."""
+
 import json
 import os
 from pathlib import Path
@@ -7,74 +9,119 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer
 from reference import SIZE, WIDTH, fixed
 
+LATENCY = 14
+PERIOD_NS = 40
+FULL = 255
 
-@cocotb.test()
-async def stream(dut):
-    cocotb.start_soon(Clock(dut.clk, 40, unit="ns").start())
-    due = {}
-    cycle = 0
-    records = []
 
-    async def step(pixel=0, valid=False, start=False, last=False, reset=False):
-        nonlocal cycle
-        for port, value in [
-            (dut.pixel, pixel),
-            (dut.valid, valid),
-            (dut.start, start),
-            (dut.last, last),
-            (dut.reset, reset),
-        ]:
-            port.value = int(value)
+class Sensor:
+    def __init__(self, dut):
+        self.dut = dut
+        self.cycle = 0
+        self.pending = {}
+        self.records = []
+        cocotb.start_soon(Clock(dut.clk, PERIOD_NS, unit="ns").start())
+
+    async def tick(self, pixel=None, *, start=False, last=False, reset=False):
+        dut = self.dut
+        dut.pixel.value = pixel or 0
+        dut.valid.value = pixel is not None
+        dut.start.value = start
+        dut.last.value = last
+        dut.reset.value = reset
+        if reset:
+            self.pending.clear()
         await RisingEdge(dut.clk)
         await Timer(1, unit="ns")
-        assert int(dut.done.value) == int(cycle in due), cycle
-        if cycle in due:
-            expected, source = due.pop(cycle)
-            assert int(dut.good.value) == int(expected is not None)
-            actual = int(dut.x.value)
-            assert actual == (expected or 0)
-            if source:
-                records.append(
-                    {
-                        "frame": source,
-                        "x": actual,
-                        "cycles": cycle - source_cycle[source],
-                    }
-                )
-        cycle += 1
+        self.check_output()
+        self.cycle += 1
 
-    source_cycle = {}
-    await step(reset=True)
-    await step(255, True, True)
-    await step(reset=True)
-    await step(255, True, last=True)
-    due[cycle] = (None, None)
-    await step(255, True, True, True)
-    for i in range(SIZE):
-        if i == SIZE - 1:
-            due[cycle] = (None, None)
-        await step(255, True, i == 0)
-    frames = []
-    for column in [31.5, 35.5, 27.5, 0, 63]:
-        image = bytearray(SIZE)
-        for col in {int(column), round(column + 0.01)}:
-            image[32 * WIDTH + col] = 255
-        frames.append((None, bytes(image)))
-    frames.extend((None, bytes([value]) * SIZE) for value in (1, 255, 0))
-    if folder := os.getenv("FRAME_DIR"):
-        frames.extend(
-            (p.name, p.read_bytes()) for p in sorted(Path(folder).glob("*.raw"))
+    def check_output(self):
+        dut = self.dut
+        event = self.pending.pop(self.cycle, None)
+        assert int(dut.done.value) == int(event is not None), (
+            f"cycle {self.cycle}, expected {event}"
         )
-    for name, data in frames:
-        assert len(data) == SIZE
+        if event is None:
+            return
+        expected, source, ending = event
+        assert int(dut.good.value) == int(expected is not None), (
+            f"validity at cycle {self.cycle}"
+        )
+        actual = int(dut.x.value)
+        assert actual == (expected or 0), (
+            f"{source} cycle {self.cycle}: expected {expected}, got {actual} Q6.8"
+        )
+        if source:
+            self.records.append(
+                {"frame": source, "x": actual, "cycles": self.cycle - ending}
+            )
+
+    async def frame(self, data, source=None):
+        assert len(data) == SIZE, source
         expected = fixed(data)
+        ending = self.cycle + SIZE - 1
+        self.pending[ending + (LATENCY if expected is not None else 0)] = (
+            expected,
+            source,
+            ending,
+        )
         for i, pixel in enumerate(data):
-            last = i == SIZE - 1
-            if last:
-                due[cycle + (14 if expected is not None else 0)] = (expected, name)
-                source_cycle[name] = cycle
-            await step(pixel, True, i == 0, last)
-    for _ in range(15):
-        await step()
-    assert not due
-    Path("measurements.json").write_text(json.dumps(records))
+            await self.tick(pixel, start=i == 0, last=i == SIZE - 1)
+
+    async def drain(self):
+        for _ in range(LATENCY + 1):
+            await self.tick()
+        assert not self.pending
+
+
+def spot(*columns):
+    image = bytearray(SIZE)
+    for column in columns:
+        image[SIZE // 2 + column] = FULL
+    return image
+
+
+@cocotb.test()
+async def consecutive_positions_and_replay(dut):
+    sensor = Sensor(dut)
+    await sensor.tick(reset=True)
+    for columns in [(31, 32), (35, 36), (27, 28), (0,), (WIDTH - 1,)]:
+        await sensor.frame(spot(*columns))
+    for value in (1, FULL, 0):
+        await sensor.frame(bytes([value]) * SIZE)
+    if folder := os.getenv("FRAME_DIR"):
+        for path in sorted(Path(folder).glob("*.raw")):
+            await sensor.frame(path.read_bytes(), path.name)
+    await sensor.drain()
+    Path("measurements.json").write_text(json.dumps(sensor.records))
+
+
+@cocotb.test()
+async def malformed_endings_and_mid_frame_reset(dut):
+    sensor = Sensor(dut)
+    await sensor.tick(reset=True)
+    await sensor.tick(FULL, start=True)
+    await sensor.tick(reset=True)
+    await sensor.tick(FULL, last=True)
+    sensor.pending[sensor.cycle] = (None, None, sensor.cycle)
+    await sensor.tick(FULL, start=True, last=True)
+    for index in range(SIZE):
+        if index == SIZE - 1:
+            sensor.pending[sensor.cycle] = (None, None, sensor.cycle)
+        await sensor.tick(FULL, start=index == 0)
+    await sensor.drain()
+
+
+@cocotb.test()
+async def division_survives_short_frame_but_not_reset(dut):
+    sensor = Sensor(dut)
+    await sensor.tick(reset=True)
+    await sensor.frame(spot(21))
+    await sensor.tick(FULL, start=True, last=True)
+    await sensor.drain()
+    await sensor.frame(spot(10))
+    await sensor.tick(reset=True)
+    await sensor.drain()
+    await sensor.frame(spot(7))
+    await sensor.drain()

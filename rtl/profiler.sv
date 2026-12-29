@@ -12,10 +12,17 @@ module profiler (
                       .finish, .complete, .intensity, .moment);
 
   // Try one quotient bit per cycle, starting at the 32-pixel place.
-  logic [33:0] remainder_q, divisor_q;
-  logic [13:0] quotient_q, mask_q;
+  localparam int FractionBits = 8;
+  localparam int PositionBits = 6 + FractionBits;
+  localparam int DividendBits = 26 + FractionBits;
+  localparam logic [PositionBits-1:0] FirstBit = 1 << (PositionBits - 1);
+
+  logic [DividendBits-1:0] remainder_q, divisor_q;
+  logic [PositionBits-1:0] quotient_q, mask_q;
+  wire dividing = |mask_q;
+  wire illuminated = |intensity;
   wire take_bit = remainder_q >= divisor_q;
-  wire [13:0] quotient_next = take_bit ? quotient_q | mask_q : quotient_q;
+  wire [PositionBits-1:0] quotient_next = take_bit ? quotient_q | mask_q : quotient_q;
 
   always_ff @(posedge clk) begin
     if (reset) begin
@@ -29,7 +36,8 @@ module profiler (
     end else begin
       done <= 0;
       good <= 0;
-      if (|mask_q) begin
+      // A malformed short frame cannot displace an outstanding measurement.
+      if (dividing) begin
         quotient_q <= quotient_next;
         if (take_bit) remainder_q <= remainder_q - divisor_q;
         divisor_q <= divisor_q >> 1;
@@ -39,13 +47,12 @@ module profiler (
           good <= 1;
           x <= quotient_next;
         end
-      end
-      if (finish && complete && |intensity) begin
-        remainder_q <= {moment, 8'd0};
-        divisor_q <= {1'b0, intensity, 13'd0};
+      end else if (complete && illuminated) begin
+        remainder_q <= DividendBits'(moment) << FractionBits;
+        divisor_q <= DividendBits'(intensity) << (PositionBits - 1);
         quotient_q <= 0;
-        mask_q <= 14'h2000;
-      end else if (finish && !(|mask_q)) begin
+        mask_q <= FirstBit;
+      end else if (finish) begin
         done <= 1;
         x <= 0;
       end

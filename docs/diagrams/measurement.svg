@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 218" role="img">
+  <title>Overlap between acquisition and centroid division</title>
+  <rect width="820" height="218" fill="#f6fafc"/>
+  <g font-family="system-ui, sans-serif" font-size="16" fill="#153858">
+    <text x="185" y="30">N</text><text x="306" y="30">N+1</text>
+    <text x="474" y="30">…</text><text x="575" y="30">N+14</text><text x="698" y="30">N+15</text>
+    <text x="20" y="75">Acquisition</text><text x="20" y="126">Divider</text><text x="20" y="180">done, good</text>
+    <rect x="184" y="48" width="122" height="40" fill="#c6def2"/><text x="195" y="74">Last byte</text>
+    <rect x="307" y="48" width="480" height="40" fill="#c4eee5"/><text x="321" y="74">Next frame starts</text>
+    <rect x="184" y="99" width="392" height="40" fill="#c6def2"/><text x="295" y="125">14 division cycles</text>
+    <path d="M184 186H576V158H700V186H786" stroke="#086c62" fill="none" stroke-width="3"/>
+    <path d="M576 34V201M700 34V201" stroke="#457796" stroke-dasharray="4 4"/>
+  </g>
+</svg>
