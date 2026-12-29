@@ -13,3 +13,5 @@ See [how to verify the design](verification.md).
 [Development and local documentation](development.md)
 
 [Profiler arithmetic and latency](specifications/profiler.md)
+
+[Feedback law and limits](specifications/controller.md)

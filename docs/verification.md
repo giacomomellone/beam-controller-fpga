@@ -15,3 +15,7 @@ Run `just integration`. The raster tests in `verification/acquisition.py` exerci
 `just architecture` checks the declared RTL dependencies against Yosys before flattening and renders the extracted hierarchy under `build/hierarchy.svg`. An arrow points from the parent to its instantiated module.
 
 `just synth` maps the profiler twice. Compare the design totals in `build/generic.log` with the LUTs, registers, carry cells and multipliers in `build/ecp5.log`. Counts depend on the technology and tool revision. Both estimates exclude board logic.
+
+## Control
+
+`verification/control.py` checks signed rounding, saturation, invalid results, recovery and both disturbance signs under an ideal actuator. Run `just integration` for the controller and profiler suites. The synthesis recipe maps the profiler alone.

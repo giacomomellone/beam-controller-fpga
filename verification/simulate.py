@@ -21,3 +21,4 @@ def simulate(top, suite, sources, directory, waves=False):
 if __name__ == "__main__":
     simulate("raster", "acquisition", ["raster.sv"], "raster")
     simulate("profiler", "sensor", ["raster.sv", "profiler.sv"], "sim", waves=True)
+    simulate("integrator", "control", ["control/integrator.sv"], "control")

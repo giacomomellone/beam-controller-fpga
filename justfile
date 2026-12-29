@@ -12,6 +12,8 @@ fmt:
 
 lint:
     verilator --lint-only -Wall rtl/*.sv
+    verilator --lint-only -Wall rtl/control/*.sv
+    verible-verilog-lint rtl/control/*.sv
     verible-verilog-lint rtl/*.sv
     uv run --locked ruff format --check verification .codex
     uv run --locked ruff check verification .codex
@@ -39,7 +41,7 @@ integration:
 
 architecture:
     mkdir -p build
-    yosys -q -p 'read_verilog -sv rtl/*.sv; hierarchy -check -top profiler; proc; write_json build/hierarchy.json'
+    yosys -q -p 'read_verilog -sv rtl/*.sv rtl/control/*.sv; hierarchy -check; proc; write_json build/hierarchy.json'
     python3 verification/hierarchy.py
 
 synth: architecture
