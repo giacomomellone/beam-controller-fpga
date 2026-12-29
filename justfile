@@ -11,6 +11,8 @@ fmt:
     uv run --locked ruff format verification .codex
 
 lint:
+    verilator --lint-only -Wall rtl/*.sv
+    verible-verilog-lint rtl/*.sv
     uv run --locked ruff format --check verification .codex
     uv run --locked ruff check verification .codex
 
@@ -22,7 +24,7 @@ coverage:
 
 check: lint test
 
-ci: setup check coverage docs-check
+ci: setup check coverage docs-check integration
 
 # Browse the engineering guide at the URL printed by MkDocs
 docs:
@@ -31,3 +33,6 @@ docs:
 # Validate the same Markdown and SVGs used on GitHub
 docs-check:
     uv run --locked mkdocs build --strict
+
+integration:
+    uv run --locked python verification/simulate.py
