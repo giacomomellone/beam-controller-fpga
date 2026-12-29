@@ -1,0 +1,8 @@
+site_name: beam-controller-fpga
+theme: mkdocs
+site_dir: build/site
+strict: true
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn

@@ -26,7 +26,15 @@ coverage:
 
 check: lint test architecture
 
-ci: setup check coverage integration synth
+ci: setup check coverage docs-check integration synth
+
+# Browse the engineering guide at the URL printed by MkDocs
+docs:
+    uv run --locked mkdocs serve
+
+# Validate the same Markdown and SVGs used on GitHub
+docs-check:
+    uv run --locked mkdocs build --strict
 
 integration:
     uv run --locked python verification/simulate.py
