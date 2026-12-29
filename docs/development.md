@@ -7,3 +7,5 @@ Run `just check` while editing and `just ci` before review. The optional Codex S
 ## Documentation
 
 Read the Markdown directly on GitHub or run `just docs` for local search and navigation. Run `just docs-check` to check links and build the site under `build/site`. Keep source SVGs next to the pages and include text descriptions.
+
+Use `just review URL` with an adjacent optical-hil checkout to inspect a PR without running proposed code.

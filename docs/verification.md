@@ -9,3 +9,9 @@ Run `just integration`. The raster tests in `verification/acquisition.py` exerci
 ## Profiler
 
 `verification/sensor.py` checks PROF-01 through PROF-03 cycle by cycle. Inspect `build/sim/dump.vcd` after `just integration`. Set FRAME_DIR to an absolute directory of 4096-byte .raw images for replay. Compare each result with the integer oracle and bound truncation independently with the floating reference.
+
+## Synthesis
+
+`just architecture` checks the declared RTL dependencies against Yosys before flattening and renders the extracted hierarchy under `build/hierarchy.svg`. An arrow points from the parent to its instantiated module.
+
+`just synth` maps the profiler twice. Compare the design totals in `build/generic.log` with the LUTs, registers, carry cells and multipliers in `build/ecp5.log`. Counts depend on the technology and tool revision. Both estimates exclude board logic.

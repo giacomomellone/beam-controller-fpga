@@ -22,9 +22,9 @@ test:
 coverage:
     uv run --locked pytest --cov=verification --cov-branch
 
-check: lint test
+check: lint test architecture
 
-ci: setup check coverage docs-check integration
+ci: setup check coverage docs-check integration synth
 
 # Browse the engineering guide at the URL printed by MkDocs
 docs:
@@ -36,3 +36,15 @@ docs-check:
 
 integration:
     uv run --locked python verification/simulate.py
+
+architecture:
+    mkdir -p build
+    yosys -q -p 'read_verilog -sv rtl/*.sv; hierarchy -check -top profiler; proc; write_json build/hierarchy.json'
+    python3 verification/hierarchy.py
+
+synth: architecture
+    yosys -q -l build/generic.log -p 'read_verilog -sv rtl/*.sv; synth -top profiler; stat'
+    yosys -q -l build/ecp5.log -p 'read_verilog -sv rtl/*.sv; synth_ecp5 -top profiler -json build/ecp5.json; stat'
+
+review url:
+    just --justfile ../optical-hil/justfile review {{quote(url)}}
