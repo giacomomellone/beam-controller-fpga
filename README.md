@@ -9,3 +9,13 @@ Two equally bright pixels at columns 10 and 11 give **10.5 pixels**. The output 
 This branch defines the design targets. Physical operation is unverified.
 
 [Architecture](docs/index.md) · [Specifications](docs/specifications/acquisition.md) · [Verification](docs/verification.md)
+
+## Get started
+
+```sh
+nix develop
+just setup
+just docs
+```
+
+[Development guide](docs/development.md)

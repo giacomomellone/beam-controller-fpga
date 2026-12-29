@@ -9,3 +9,5 @@ The sender supplies row-major pixels. Acquisition tracks the accepted index and 
 Start with [acquisition](specifications/acquisition.md) and the [sensor contract](interfaces/sensor.md).
 
 See [how to verify the design](verification.md).
+
+[Development and local documentation](development.md)
